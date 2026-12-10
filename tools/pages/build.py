@@ -63,7 +63,18 @@ def build(out):
     # the target of the pairing QR code (Settings › Wi-Fi › Pair a phone over Wi-Fi): hands the link to the app
     (out / 'pair').mkdir()
     shutil.copy(PAGES / 'pair.html', out / 'pair' / 'index.html')
-    print(f'web demo written to {out}')
+    # Fail before uploading an incomplete site rather than deploying a broken landing page.
+    (out / '.nojekyll').touch()
+    required = (
+        'index.html', 'panel/index.html', 'panel/main.js', 'settings/index.html',
+        'pair/index.html', 'demo.js', 'favicon.ico', 'widgets.json', 'templates.json',
+        'screenshots/system.png', 'screenshots/work.png', 'screenshots/settings-editor.png',
+    )
+    for relative in required:
+        asset = out / relative
+        if not asset.is_file() or asset.stat().st_size == 0:
+            raise RuntimeError(f'Missing or empty Pages artifact: {relative}')
+    print(f'web demo written to {out}; {len(required)} required assets verified')
 
 
 if __name__ == '__main__':
