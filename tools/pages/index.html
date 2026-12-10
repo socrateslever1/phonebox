@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PhoneBox — live demo</title>
-<meta name="description" content="Turn an old Android phone into a desk panel for your computer. Try the panel and the layout editor in your browser.">
+<title>PhoneBox | Seu computador, ao alcance do celular</title>
+<meta name="description" content="Painel Android para monitorar e controlar seu computador, com integração de acesso remoto. Experimente a demonstração.">
 <link rel="icon" href="favicon.ico">
 <style>
 :root { --bg: #07090d; --panel: #10141b; --line: #232a35; --text: #eef2f6; --muted: #8a94a3; --accent: #2dd4bf; color-scheme: dark; }
@@ -25,6 +25,13 @@ header .gh { margin-left: auto; color: var(--text); text-decoration: none; borde
 header .gh:hover { border-color: var(--accent); }
 .lead { color: var(--muted); max-width: 720px; margin: 6px 0 26px; font-size: 16px; }
 .lead b { color: var(--text); font-weight: 600; }
+.hero-title { font-size: clamp(28px, 5vw, 52px); line-height: 1.12; max-width: 780px; letter-spacing: -.035em; margin: 10px 0; }
+.hero-actions { justify-content: flex-start; margin-bottom: 12px; }
+.stage { margin-top: 22px; }
+.remote-grid { margin-top: 14px; }
+.remote-title { margin-top: 42px; font-size: 24px; }
+.shot { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .stage { display: flex; justify-content: center; }
 .phone { position: relative; width: 100%; max-width: 900px; padding: 2.2% 3%; border-radius: 6.5% / 14%;
@@ -61,50 +68,45 @@ footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 1
   <header>
     <img src="favicon.ico" alt="">
     <h1>PhoneBox</h1>
-    <a class="gh" href="https://github.com/ersinkoc/phonebox">★ <span>GitHub</span></a>
+    <a class="gh" href="https://github.com/socrateslever1/phonebox">★ <span>GitHub</span></a>
   </header>
-  <p class="lead">Turn an old Android phone into a <b>desk panel for your computer</b> (Windows, Linux or macOS): {{widgets}} widgets, a visual layout editor,
-    AI coding sessions and quotas, music, a Control Deck, webhooks and rules. This is the real panel of PhoneBox {{version}} running in your browser
-    with made-up data — swipe it, tap it.</p>
+  <p class="lead">Seu computador, ao alcance do celular.</p>
+  <h2 class="hero-title">Transforme seu Android em uma central de controle.</h2>
+  <p class="lead">Windows, Linux e macOS · {{widgets}} widgets · {{templates}} modelos · PhoneBox {{version}}. Monitore seu computador, acompanhe sessões de IA e abra ferramentas de acesso remoto.</p>
+  <div class="controls hero-actions"><a class="primary" href="https://github.com/socrateslever1/phonebox/releases">Versões desta edição</a><a href="#remote">Acesso remoto</a><a href="https://github.com/socrateslever1/phonebox">Código-fonte</a></div>
+  <p class="hint">Demonstração interativa com dados simulados. Não conecta a um computador real.</p>
 
   <div class="stage"><div class="phone"><div class="screen"><iframe id="panel" src="panel/" title="PhoneBox panel"></iframe></div></div></div>
 
   <div class="controls">
-    <button id="prev">◀ Previous page</button>
-    <button id="next">Next page ▶</button>
-    <button id="overview">▦ All pages</button>
-    <button id="notify">🔔 Send a notification</button>
-    <button id="approval">✳ Claude asks for permission</button>
-    <a class="primary" href="settings/#pages" target="_blank" rel="noopener">✎ Open the layout editor ↗</a>
+    <button id="prev">◀ Página anterior</button>
+    <button id="next">Próxima página ▶</button>
+    <button id="overview">▦ Todas as páginas</button>
+    <button id="notify">🔔 Simular notificação</button>
+    <button id="approval">✳ Simular pedido de IA</button>
+    <a class="primary" href="settings/#pages" target="_blank" rel="noopener">✎ Abrir editor de layout ↗</a>
   </div>
-  <p class="hint">Changes you make in the layout editor show up here right away. Everything stays in your browser.</p>
+  <p class="hint">As alterações do editor aparecem aqui. Os dados de demonstração ficam no seu navegador.</p>
 
   <div class="grid">
-    <div class="card"><h3>{{widgets}} widgets, {{templates}} templates</h3><p>Smart Stack, clocks, weather, calendars, media, gauges, charts, processes, Docker / Podman, OBS, Home Assistant, timers, checklists, markets… on a 12 × 6 grid, as many pages as you like. Every template is a page in this demo.</p></div>
-    <div class="card"><h3>AI coding at a glance</h3><p>Claude, Codex and Antigravity quotas with a burn-rate forecast, Claude Code, Codex and OpenCode sessions, GitHub reviews, and Allow / Deny for permission prompts from Claude Code and OpenCode right on the phone.</p></div>
-    <div class="card"><h3>Control Deck</h3><p>App and device volume, microphone, media, OBS, tasks, dev servers and display brightness as touch controls. The phone sends IDs only; commands stay on the computer. The native audio and display controls are Windows-only.</p></div>
-    <div class="card"><h3>Webhooks and rules</h3><p>Scripts, CI and Home Assistant push values and notifications with one <code>curl</code>; rules switch pages calmly when a call, music or a waiting AI session needs the screen.</p></div>
-    <div class="card"><h3>USB or Wi-Fi, no cloud</h3><p>Over the USB cable, or over Wi-Fi / Tailscale with a pinned certificate and a key. No accounts, no telemetry: see the <a href="https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md">privacy policy</a>.</p></div>
+    <div class="card"><h3>Monitoramento do computador</h3><p>CPU, GPU, memória, rede, processos e temperatura em tempo real no painel conectado.</p><img class="shot" src="screenshots/system.png" loading="lazy" alt="Painel de monitoramento do PhoneBox com dados de exemplo"></div>
+    <div class="card"><h3>Inteligência artificial</h3><p>Sessões de Claude Code, Codex e OpenCode, cotas e notificações.</p><img class="shot" src="screenshots/work.png" loading="lazy" alt="Painel de sessões de IA do PhoneBox com dados de exemplo"></div>
+    <div class="card"><h3>Editor visual</h3><p>Crie páginas, personalize os widgets e acompanhe a visualização.</p><img class="shot" src="screenshots/settings-editor.png" loading="lazy" alt="Editor real de layout com dados de exemplo"></div>
   </div>
-
-  <div class="cta">
-    <p>Install on Windows (PowerShell, not as administrator):<br><code>irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1 | iex</code></p>
-    <p>On Linux and macOS:<br><code>curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | bash</code></p>
-    <p>Setup checks the download, installs adb if it is missing and can put the app on the phone. See the
-      <a href="https://github.com/ersinkoc/phonebox#quick-start">quick start</a> for what it does and its warnings, or download a
-      <a href="https://github.com/ersinkoc/phonebox/releases/latest">release</a>.</p>
+  <h2 id="remote" class="remote-title">Acesso remoto pela internet</h2>
+  <p class="lead">Integração desta edição com aplicativos externos. É necessário instalar e configurar os clientes e autorizar o computador.</p>
+  <div class="grid remote-grid">
+    <div class="card"><h3>Área de trabalho</h3><p>Abra o RustDesk pelo menu Acesso remoto para visualizar e controlar um computador autorizado.</p></div>
+    <div class="card"><h3>Arquivos</h3><p>Abra o Material Files e configure uma pasta SMB ou SFTP para navegar e transferir arquivos.</p></div>
+    <div class="card"><h3>Rede privada</h3><p>Use Tailscale para conectar o painel e serviços autorizados sem redirecionar portas públicas no roteador.</p></div>
   </div>
-
+  <div class="controls hero-actions"><a class="primary" href="https://github.com/socrateslever1/phonebox/blob/main/docs/ACESSO-REMOTO.md">Configurar acesso remoto</a><a href="https://github.com/ersinkoc/phonebox/blob/main/docs/SETUP.md">Instalação original</a></div>
   <section class="policy" id="code-signing-policy">
-    <h2>Code signing policy</h2>
-    <p>Free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>.</p>
-    <ul>
-      <li>The Windows agent (<code>PhoneBoxAgent.exe</code>) is built from the <a href="https://github.com/ersinkoc/phonebox">source repository</a> on GitHub Actions and every signing request is approved by hand. SignPath Foundation accepted the project and test signing works; releases stay unsigned until its release certificate is issued.</li>
-      <li>Committers and reviewers: <a href="https://github.com/ersinkoc">ersinkoc</a>. Approvers: <a href="https://github.com/ersinkoc">ersinkoc</a>.</li>
-      <li>Privacy: PhoneBox has no accounts and no telemetry. The <a href="https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md">privacy policy</a> lists every connection it makes.</li>
-    </ul>
+    <h2>Origem, segurança e distribuição</h2>
+    <p>Esta edição é um fork do <a href="https://github.com/ersinkoc/phonebox">PhoneBox de Ersin KOÇ</a>, licenciado sob MIT, com manutenção por Sócrates Lever. O menu de acesso remoto não implementa streaming ou servidor de arquivos próprio e não recebe credenciais dos clientes externos.</p>
+    <p>Consulte as <a href="https://github.com/socrateslever1/phonebox/releases">releases desta edição</a> para versões publicadas. Os <a href="https://github.com/ersinkoc/phonebox/releases">pacotes originais</a> não contêm necessariamente as modificações desta edição. Não há garantia de herança das chaves ou certificados do projeto de origem.</p>
   </section>
-  <footer>PhoneBox {{version}} · MIT licensed · <a href="https://github.com/ersinkoc/phonebox">github.com/ersinkoc/phonebox</a> · <a href="https://github.com/ersinkoc/phonebox/blob/main/CHANGELOG.md">changelog</a> · <a href="https://github.com/ersinkoc/phonebox/blob/main/PRIVACY.md">privacy</a> · <a href="#code-signing-policy">code signing policy</a></footer>
+  <footer>PhoneBox {{version}} · <a href="https://github.com/socrateslever1/phonebox/blob/main/LICENSE">Licença MIT</a> · <a href="https://github.com/socrateslever1/phonebox/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ersinkoc/phonebox">Projeto original</a></footer>
 </div>
 
 <script>

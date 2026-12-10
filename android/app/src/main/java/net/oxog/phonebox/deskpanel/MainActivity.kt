@@ -419,8 +419,63 @@ class MainActivity : Activity(), SensorEventListener {
             view.evaluateJavascript(panelBootstrap(), null)
     }
 
+    private var remoteToolsDialog: AlertDialog? = null
+
+    private fun showRemoteTools() {
+        if (!resumed || isFinishing || isDestroyed || remoteToolsDialog?.isShowing == true) return
+        val ctx = pairingContext()
+        val pt = ctx.resources.configuration.locale.language == "pt"
+        val tools = RemoteTools.entries
+        val labels = tools.map { tool ->
+            val name = if (pt) tool.pt else tool.en
+            val installed = packageManager.getLaunchIntentForPackage(tool.packageId) != null
+            if (installed) name else name + if (pt) " · instalar" else " · install"
+        }.toTypedArray()
+        remoteToolsDialog = AlertDialog.Builder(ctx)
+            .setTitle(if (pt) "Acesso remoto" else "Remote access")
+            .setItems(labels) { _, index ->
+                val tool = tools.getOrNull(index) ?: return@setItems
+                openRemoteTool(tool, pt, ctx)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun openRemoteTool(tool: RemoteTools, pt: Boolean, ctx: Context) {
+        val launch = packageManager.getLaunchIntentForPackage(tool.packageId)
+        if (launch != null) {
+            try {
+                startActivity(launch)
+                return
+            } catch (_: android.content.ActivityNotFoundException) { }
+              catch (_: SecurityException) { }
+            Toast.makeText(this, if (pt) "Não foi possível abrir o aplicativo. Verifique a fixação de tela e as permissões." else "Could not open the app. Check screen pinning and permissions.", Toast.LENGTH_LONG).show()
+            return
+        }
+        // No silent installation, no credentials or pairing data passed to external apps.
+        remoteToolsDialog = AlertDialog.Builder(ctx)
+            .setTitle(if (pt) "Aplicativo não instalado" else "App not installed")
+            .setMessage(if (pt) "Abrir o site oficial de ${tool.packageLabel}? Configure o acesso no próprio aplicativo." else "Open the official ${tool.packageLabel} website? Configure access in that app.")
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(if (pt) "Abrir site" else "Open website") { _, _ ->
+                try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(tool.website))) }
+                catch (_: android.content.ActivityNotFoundException) {
+                    Toast.makeText(this, if (pt) "Nenhum navegador disponível." else "No browser available.", Toast.LENGTH_LONG).show()
+                } catch (_: SecurityException) {
+                    Toast.makeText(this, if (pt) "Abertura bloqueada pelo Android." else "Android blocked the launch.", Toast.LENGTH_LONG).show()
+                }
+            }.show()
+    }
+
     inner class Bridge {
         private fun ok(key: String) = key == bridgeKey
+
+        /** Only the trusted panel may request the native, user-selected remote tools menu. */
+        @JavascriptInterface
+        fun remoteTools(key: String) {
+            if (!ok(key)) return
+            runOnUiThread { showRemoteTools() }
+        }
 
         private val validTrackpadTypes = setOf("move", "click", "rightClick", "mousedown", "mouseup", "scroll", "hscroll") +
             // multi-finger gestures: three or four fingers swiping, four or five spreading or pinching (the agent follows the Mac's settings)

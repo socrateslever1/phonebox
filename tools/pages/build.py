@@ -51,6 +51,9 @@ def build(out):
     (out / 'panel').mkdir(parents=True)
     (out / 'settings').mkdir()
     shutil.copy(PAGES / 'demo.js', out / 'demo.js')
+    (out / 'screenshots').mkdir()
+    for name in ('system.png', 'work.png', 'settings-editor.png'):
+        shutil.copy(ROOT / 'docs' / 'screenshots' / name, out / 'screenshots' / name)
     (out / 'index.html').write_text(landing_html(), encoding='utf-8')
     for name in ('widgets.json', 'templates.json'): shutil.copy(AGENT / name, out / name)
     shutil.copy(AGENT / 'phonebox.ico', out / 'favicon.ico')

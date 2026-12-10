@@ -11,6 +11,10 @@
 
     <!-- Android 11+: the speech recognizer has to be visible to the app (Dictation widget) -->
     <queries>
+        <!-- Explicit launch targets for the optional remote access menu; no broad package visibility. -->
+        <package android:name="com.carriez.flutter_hbb" />
+        <package android:name="me.zhanghai.android.files" />
+        <package android:name="com.tailscale.ipn" />
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
