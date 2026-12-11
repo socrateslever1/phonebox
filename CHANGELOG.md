@@ -156,6 +156,11 @@
   #437, [Vasilispapg](https://github.com/Vasilispapg)).
 
 
+## 0.9.31 — 2026-12-10
+
+- Windows: central local na bandeja para configurar RustDesk, rede Tailscale, compartilhamentos SMB e revogação.
+- Ferramenta administrativa de compartilhamento restrito, com criptografia SMB e regra específica de firewall; distribuição Windows independente para testes.
+
 ## 0.9.30 — 2026-12-10
 
 - Edição brasileira: página institucional e acesso remoto via RustDesk, Material Files e Tailscale.

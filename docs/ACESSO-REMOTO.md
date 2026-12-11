@@ -2,6 +2,25 @@
 
 Esta edição do PhoneBox adiciona um menu Android para abrir clientes externos de acesso à área de trabalho, arquivos e VPN. Não inclui um servidor RDP, SMB ou SFTP próprio. Não há instalação silenciosa nem compartilhamento de senhas com o PhoneBox.
 
+## Módulo Windows (0.9.31)
+
+Clique com o botão direito no ícone PhoneBox ao lado do relógio → **Acesso remoto e arquivos**. O painel local mostra o IPv4 Tailscale e abre RustDesk, configuração de pareamento, assistente de compartilhamento e console para revogação. Não existe endpoint remoto para liberar essas permissões.
+
+Para uma configuração SMB dedicada, o pacote Windows inclui `windows-remote-files.ps1`. Leia o código antes de executar. Crie manualmente uma pasta local chamada `PhoneBoxShared`, uma conta Windows sem privilégio administrativo com senha forte e permissões NTFS apenas para o conteúdo necessário. No Windows PowerShell elevado, no diretório do pacote:
+
+```powershell
+.\windows-remote-files.ps1 -Action Configure -Folder 'C:\Users\SeuUsuario\PhoneBoxShared' -User phoneboxreader -PeerIp 100.90.80.70
+```
+
+Troque os valores de exemplo pelo caminho, usuário local e IP Tailscale do celular. O padrão é leitura; acrescente `-AllowWrite` apenas se quiser alteração. O script pede confirmação, cria um compartilhamento SMB com criptografia obrigatória e uma regra de firewall para o IP VPN exato. Não altera ACL NTFS, não cria contas, não abre portas no roteador e não remove regras de terceiros. Revise regras SMB existentes (inclusive IPv6) e as políticas de acesso do Tailscale; outras regras podem permitir tráfego adicional. Não use links/junções nem inclua material confidencial na pasta. No Material Files, use o endereço `smb://IP-DO-PC/PhoneBoxFiles` com a conta autorizada. O cliente deve suportar SMB3 criptografado.
+
+```powershell
+.\windows-remote-files.ps1 -Action Status
+.\windows-remote-files.ps1 -Action Revoke
+```
+
+Revogar remove o compartilhamento e a regra própria sem excluir arquivos. Para revogar o desktop, encerre a sessão no RustDesk e remova as autorizações ou desative o serviço no próprio aplicativo. Para revogar a rede, remova o dispositivo no Tailscale. Não desative proteções do Windows. A área de trabalho continua dependente do RustDesk e o acesso aos arquivos do SMB; não há acesso a discos completos nem servidor web de arquivos próprio.
+
 ## 1. Conexão pela internet
 
 1. Instale o [Tailscale](https://tailscale.com/download) no computador e no Android e autentique ambos na mesma rede privada autorizada.

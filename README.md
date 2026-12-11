@@ -34,6 +34,8 @@
 
 > **Distribuição Android:** consulte o [guia de assinatura e publicação](docs/ASSINATURA-ANDROID.md).
 
+> **Windows:** o agente inclui um painel local de acesso remoto e ferramenta de compartilhamento SMB restrito. Consulte [configuração e revogação](docs/ACESSO-REMOTO.md).
+
 > **Acesso remoto:** o código desta edição inclui um menu Android para abrir RustDesk (área de trabalho), Material Files (arquivos SMB/SFTP) e Tailscale (rede privada). Os clientes externos precisam ser instalados e configurados separadamente. Os downloads e a política de assinatura originais abaixo pertencem ao projeto de origem; não são builds desta edição.
 
 

@@ -75,6 +75,7 @@ public sealed class Tray : IHostedService
         menu.Items.Add(new ToolStripSeparator());
         var settings = new ToolStripMenuItem("", null, (_, _) => OpenUrl(SettingsUrl)) { Font = new Font(menu.Font, FontStyle.Bold) };
         menu.Items.Add(settings);
+        var remoteAccess = menu.Items.Add("", null, (_, _) => WindowsRemoteAccess.Show(SettingsUrl, UiCulture()));
         // cancelled while Windows is ending the session (no adb is started then, for at most a minute): nothing to show
         var openPanel = menu.Items.Add("", null, async (_, _) => { try { await _adb.OpenPanelAsync(); } catch (OperationCanceledException) { } });
         menu.Items.Add(new ToolStripSeparator());
@@ -89,6 +90,7 @@ public sealed class Tray : IHostedService
             var culture = UiCulture();
             menu.RightToLeft = culture.TextInfo.IsRightToLeft ? RightToLeft.Yes : RightToLeft.No;
             settings.Text = Text("settings", culture);
+            remoteAccess.Text = culture.TwoLetterISOLanguageName == "pt" ? "Acesso remoto e arquivos" : "Remote access and files";
             openPanel.Text = Text("openPanel", culture);
             editConfig.Text = Text("editConfig", culture);
             openLog.Text = Text("openLog", culture);
