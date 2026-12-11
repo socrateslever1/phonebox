@@ -2,12 +2,6 @@
 
 <h1 align="center">PhoneBox</h1>
 
-<p align="center"><b>Edição mantida por Sócrates Lever</b> · fork do projeto <a href="https://github.com/ersinkoc/phonebox">PhoneBox, de Ersin KOÇ</a>, sob licença MIT.</p>
-
-<p align="center"><a href="https://socrateslever1.github.io/phonebox/">Página desta edição (requer publicação no GitHub Pages)</a> · <a href="docs/ACESSO-REMOTO.md">Guia de acesso remoto</a> · <a href="https://github.com/socrateslever1/phonebox/releases">Releases desta edição</a></p>
-
-> **Acesso remoto:** o código desta edição inclui um menu Android para abrir RustDesk (área de trabalho), Material Files (arquivos SMB/SFTP) e Tailscale (rede privada). Os clientes externos precisam ser instalados e configurados separadamente. Os downloads e a política de assinatura originais abaixo pertencem ao projeto de origem; não são builds desta edição.
-
 <p align="center">
   <b>English</b> ·
   <a href="docs/README.tr.md">Türkçe</a> ·
@@ -33,6 +27,13 @@
   <a href="docs/README.ar.md">العربية</a> ·
   <a href="docs/README.zh-Hant.md">中文（繁體）</a>
 </p>
+
+<p align="center"><b>Edição mantida por Sócrates Lever</b> · fork do projeto <a href="https://github.com/ersinkoc/phonebox">PhoneBox, de Ersin KOÇ</a>, sob licença MIT.</p>
+
+<p align="center"><a href="https://socrateslever1.github.io/phonebox/">Página desta edição (requer publicação no GitHub Pages)</a> · <a href="docs/ACESSO-REMOTO.md">Guia de acesso remoto</a> · <a href="https://github.com/socrateslever1/phonebox/releases">Releases desta edição</a></p>
+
+> **Acesso remoto:** o código desta edição inclui um menu Android para abrir RustDesk (área de trabalho), Material Files (arquivos SMB/SFTP) e Tailscale (rede privada). Os clientes externos precisam ser instalados e configurados separadamente. Os downloads e a política de assinatura originais abaixo pertencem ao projeto de origem; não são builds desta edição.
+
 
 <p align="center"><b>Turn an old Android phone into a desk panel for your computer.</b><br>
 PC stats, AI coding sessions, music and touch controls over USB or Wi-Fi.<br>

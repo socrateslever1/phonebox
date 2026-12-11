@@ -352,6 +352,8 @@ class MainActivity : Activity(), SensorEventListener {
 
     override fun onDestroy() {
         destroyed = true
+        remoteToolsDialog?.dismiss()
+        remoteToolsDialog = null
         resumed = false
         dictation.cancel(0)
         sensors?.unregisterListener(this)
@@ -475,6 +477,21 @@ class MainActivity : Activity(), SensorEventListener {
         fun remoteTools(key: String) {
             if (!ok(key)) return
             runOnUiThread { showRemoteTools() }
+        }
+
+        @JavascriptInterface
+        fun openUpdates(key: String) {
+            if (!ok(key)) return
+            runOnUiThread {
+                if (!resumed || isFinishing || isDestroyed) return@runOnUiThread
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/socrateslever1/phonebox/releases/latest")))
+                } catch (_: android.content.ActivityNotFoundException) {
+                    Toast.makeText(this@MainActivity, "https://github.com/socrateslever1/phonebox/releases", Toast.LENGTH_LONG).show()
+                } catch (_: SecurityException) {
+                    Toast.makeText(this@MainActivity, "Android bloqueou a abertura do navegador.", Toast.LENGTH_LONG).show()
+                }
+            }
         }
 
         private val validTrackpadTypes = setOf("move", "click", "rightClick", "mousedown", "mouseup", "scroll", "hscroll") +

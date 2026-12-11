@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.9.30 — 2026-12-10
+
+- Edição brasileira: página institucional e acesso remoto via RustDesk, Material Files e Tailscale.
+- Pipeline Android independente, verificação de assinatura e checksum, canal próprio de atualização.
+
 **Widgets**
 - Discord on Windows: **Choose on PC** (screen share) brings Discord's window to the front. Discord draws its picker
   inside its own window, so with Discord minimized, behind other windows or in the tray the button seemed to do

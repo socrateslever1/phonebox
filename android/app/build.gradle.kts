@@ -5,7 +5,7 @@ plugins {
 
 // Release signing: values come from ~/.gradle/gradle.properties or environment variables
 // (PHONEBOX_STORE_FILE, PHONEBOX_STORE_PASSWORD, PHONEBOX_KEY_ALIAS, PHONEBOX_KEY_PASSWORD).
-// Without them, release builds fall back to the debug key so the project still builds anywhere.
+// Release tasks require a complete production signing configuration; debug builds remain available.
 fun signingValue(name: String): String? =
     (project.findProperty(name) as String?) ?: System.getenv(name)
 
@@ -17,14 +17,16 @@ android {
         applicationId = "net.oxog.phonebox.deskpanel"
         minSdk = 21 // Android 5.0; see CONTRIBUTING.md before changing it
         targetSdk = 35
-        versionCode = 50
-        versionName = "0.9.29"
+        versionCode = 51
+        versionName = "0.9.30"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
         val storeFile = signingValue("PHONEBOX_STORE_FILE")
-        if (storeFile != null && file(storeFile).exists()) {
+        val fields = listOf(storeFile, signingValue("PHONEBOX_STORE_PASSWORD"), signingValue("PHONEBOX_KEY_ALIAS"), signingValue("PHONEBOX_KEY_PASSWORD"))
+        if (fields.any { !it.isNullOrBlank() }) {
+            require(fields.all { !it.isNullOrBlank() } && file(requireNotNull(storeFile)).isFile) { "Incomplete production signing configuration" }
             create("release") {
                 this.storeFile = file(storeFile)
                 storePassword = signingValue("PHONEBOX_STORE_PASSWORD")
@@ -37,7 +39,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -66,4 +68,12 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // android.jar's org.json is a stub on the JVM; the real one lets the unit tests build and read JSON
     testImplementation("org.json:json:20240303")
+}
+
+// Fail before assembling, packaging or bundling a release without a production key.
+val productionSigningAvailable = android.signingConfigs.findByName("release") != null
+tasks.configureEach {
+    if (name in setOf("assembleRelease", "bundleRelease", "packageRelease", "signReleaseBundle")) {
+        doFirst { check(productionSigningAvailable) { "Production signing key required" } }
+    }
 }
