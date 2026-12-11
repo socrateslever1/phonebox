@@ -20,6 +20,9 @@
 #ifndef SourceNotices
   #error Pass /DSourceNotices=path\to\THIRD-PARTY-NOTICES.txt
 #endif
+#ifndef SourceRemoteFiles
+  #error Pass /DSourceRemoteFiles=path\to\windows-remote-files.ps1
+#endif
 #ifndef OutDir
   #define OutDir "."
 #endif
@@ -31,9 +34,9 @@ AppName=PhoneBox
 AppVersion={#AppVersion}
 AppVerName=PhoneBox {#AppVersion}
 AppPublisher=PhoneBox
-AppPublisherURL=https://github.com/ersinkoc/phonebox
-AppSupportURL=https://github.com/ersinkoc/phonebox/issues
-AppUpdatesURL=https://github.com/ersinkoc/phonebox/releases
+AppPublisherURL=https://github.com/socrateslever1/phonebox
+AppSupportURL=https://github.com/socrateslever1/phonebox/issues
+AppUpdatesURL=https://github.com/socrateslever1/phonebox/releases
 DefaultDirName={localappdata}\PhoneBox\app
 DisableDirPage=yes
 DisableProgramGroupPage=yes
@@ -60,6 +63,7 @@ Name: "autostart"; Description: "Start PhoneBox with Windows"; Flags: unchecked
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceNotices}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceRemoteFiles}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; the same shortcuts scripts\install.ps1 and the tray menu make, so they recognise each other

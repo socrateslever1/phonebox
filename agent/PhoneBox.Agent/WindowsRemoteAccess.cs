@@ -47,7 +47,9 @@ internal static class WindowsRemoteAccess
         Label(L("1. Conexão privada", "1. Private network"), true);
         var address = new Label { AutoSize = true, MaximumSize = new Size(570, 0), Margin = new Padding(4) };
         void Refresh() {
-            var ips = TailscaleAddresses();
+            string[] ips;
+            try { ips = TailscaleAddresses(); }
+            catch (NetworkInformationException) { ips = []; }
             address.Text = ips.Length == 0 ? L("Tailscale: nenhum IPv4 ativo detectado.", "Tailscale: no active IPv4 detected.") : "Tailscale IPv4: " + string.Join(", ", ips);
         }
         stack.Controls.Add(address);

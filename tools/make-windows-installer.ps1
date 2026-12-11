@@ -25,6 +25,8 @@ if (-not $iscc) { throw 'Inno Setup 6 was not found: winget install JRSoftware.I
 
 $exePath = (Resolve-Path -LiteralPath $Exe).Path
 $notices = Join-Path (Split-Path $exePath) 'THIRD-PARTY-NOTICES.txt'
+$remoteFiles = Join-Path (Split-Path $exePath) 'windows-remote-files.ps1'
+if (-not (Test-Path -LiteralPath $remoteFiles)) { throw 'Remote files setup script missing from Windows publish output' }
 if (-not (Test-Path -LiteralPath $notices)) { throw "THIRD-PARTY-NOTICES.txt is missing next to $exePath" }
 # The only loose DLL next to the self-contained single-file agent is aspnetcorev2_inprocess.dll, the ASP.NET Core module for
 # hosting under IIS; the agent runs on Kestrel and never loads it, which test-windows-installer.ps1 shows by running the
@@ -35,7 +37,7 @@ if ($loose) { throw "Native libraries next to $exePath ($($loose.Name -join ', '
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $out = (Resolve-Path -LiteralPath $OutDir).Path
 
-& $iscc "/DAppVersion=$Version" "/DSourceExe=$exePath" "/DSourceNotices=$notices" "/DOutDir=$out" /Qp (Join-Path $root 'packaging\windows\PhoneBox.iss')
+& $iscc "/DAppVersion=$Version" "/DSourceExe=$exePath" "/DSourceNotices=$notices" "/DSourceRemoteFiles=$remoteFiles" "/DOutDir=$out" /Qp (Join-Path $root 'packaging\windows\PhoneBox.iss')
 if ($LASTEXITCODE) { throw "Inno Setup failed ($LASTEXITCODE)" }
 
 $setup = Join-Path $out "PhoneBox-$Version-win-x64-setup.exe"

@@ -1,4 +1,4 @@
-# Distribuição Android própria — PhoneBox 0.9.30
+# Distribuição Android própria — PhoneBox 0.9.31
 
 O identificador Android foi mantido para preservar a comunicação com o agente. Uma assinatura nova não atualiza uma instalação original assinada com chave diferente. Não desinstale sem backup e planejamento de migração.
 
@@ -19,3 +19,5 @@ gh workflow run android-release.yml --repo socrateslever1/phonebox --ref main
 Ou abra [Android release (signed)](https://github.com/socrateslever1/phonebox/actions/workflows/android-release.yml) → Run workflow. O fluxo testa, compila, verifica assinatura e SHA-256, e publica sem depender dos certificados desktop. Não sobrescreve releases. Não execute o fluxo multiplataforma para a mesma tag depois da publicação Android; a release somente Android não contém instalador desktop.
 
 No Android: Todas as páginas → Atualizações abre o canal próprio no navegador, sem instalação silenciosa. O mecanismo original via USB exige checksum e permanece disponível. Push e instalação interna sem navegador não fazem parte desta etapa.
+
+O workflow Windows independente gera instaladores e ZIP verificados em uma pré-release `windows-v<versão>`. Essa pré-release não altera a release mais recente utilizada pelo atualizador Android. A assinatura Authenticode não é herdada do projeto original; sem certificado próprio, o Windows pode exibir alertas. Não contorne proteções de segurança.
