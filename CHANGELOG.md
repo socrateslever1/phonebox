@@ -2,11 +2,6 @@
 
 ## Unreleased
 
-## 0.9.30 — 2026-12-10
-
-- Edição brasileira: página institucional e acesso remoto via RustDesk, Material Files e Tailscale.
-- Pipeline Android independente, verificação de assinatura e checksum, canal próprio de atualização.
-
 **Widgets**
 - Discord on Windows: **Choose on PC** (screen share) brings Discord's window to the front. Discord draws its picker
   inside its own window, so with Discord minimized, behind other windows or in the tray the button seemed to do
@@ -159,6 +154,12 @@
   is checked against the release's checksums and must be signed by the same identity, and the old app is kept until
   the new one is in place. `scripts/build.sh` builds a .dmg on a Mac or a .tar.gz on Linux from a checkout (#436,
   #437, [Vasilispapg](https://github.com/Vasilispapg)).
+
+
+## 0.9.30 — 2026-12-10
+
+- Edição brasileira: página institucional e acesso remoto via RustDesk, Material Files e Tailscale.
+- Pipeline Android independente, verificação de assinatura e checksum, canal próprio de atualização.
 
 ## 0.9.29 — 2026-11-23
 
