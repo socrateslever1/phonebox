@@ -687,10 +687,12 @@ test('official downloads distinguish production from preview and reject foreign 
   fake.assets[0].browser_download_url='https://example.com/PhoneBox-9.9.9.apk';
   const preview=release('android-test-v0.9.33',true,['PhoneBox-0.9.33-test.apk','SHA256SUMS-0.9.33-test.txt']);
   const windows=release('windows-v0.9.32',true,['PhoneBox-0.9.32-win-x64-setup.exe','PhoneBoxAgent-0.9.32-win-x64.zip','SHA256SUMS-0.9.32.txt']);
-  await page.route('https://api.github.com/repos/socrateslever1/phonebox/releases?per_page=100',route=>route.fulfill({json:[fake,preview,stable,windows],headers:{'Access-Control-Allow-Origin':'*'}}));
+  const desktop=release('desktop-test-v0.9.33',true,['PhoneBoxAgent-0.9.33-linux-x64.zip','PhoneBoxAgent-0.9.33-linux-arm64.zip','PhoneBoxAgent-0.9.33-osx-arm64.zip','PhoneBoxAgent-0.9.33-osx-x64.zip','SHA256SUMS-0.9.33.txt']);
+  await page.route('https://api.github.com/repos/socrateslever1/phonebox/releases?per_page=100',route=>route.fulfill({json:[fake,preview,stable,windows,desktop],headers:{'Access-Control-Allow-Origin':'*'}}));
   await page.goto('/');
   await page.getByRole('button',{name:'Consultar versões disponíveis'}).click();
   await expect(page.locator('#android-apk')).toHaveAttribute('href',root+'v0.9.32/PhoneBox-0.9.32.apk');
   await expect(page.locator('#preview-apk')).toHaveAttribute('href',root+'android-test-v0.9.33/PhoneBox-0.9.33-test.apk');
   await expect(page.locator('#win-setup')).toHaveAttribute('href',root+'windows-v0.9.32/PhoneBox-0.9.32-win-x64-setup.exe');
+  await expect(page.locator('#linux-arm64')).toHaveAttribute('href',root+'desktop-test-v0.9.33/PhoneBoxAgent-0.9.33-linux-arm64.zip');
 });

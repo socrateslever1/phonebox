@@ -1,0 +1,103 @@
+name: Linux and macOS evaluation packages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'agent/**'
+      - 'android/app/src/main/assets/www/**'
+      - 'setup.sh'
+      - '.github/workflows/desktop-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-preview-main
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.repository == 'socrateslever1/phonebox' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: macos-latest, rid: osx-arm64 }
+          - { os: macos-15-intel, rid: osx-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 10.0.x
+      - name: Source metadata and unit tests
+        run: |
+          python3 tools/check-release.py
+          dotnet test agent/PhoneBox.Agent.Tests --nologo
+      - name: Native self-contained build
+        env:
+          RID: ${{ matrix.rid }}
+        run: dotnet publish agent/PhoneBox.Agent -c Release -f net10.0 -r "$RID" --self-contained true -p:PublishSingleFile=true -o out --nologo
+      - name: macOS evaluation signature
+        if: startsWith(matrix.rid, 'osx-')
+        run: |
+          codesign --force --sign - --identifier net.oxog.phonebox.agent out/PhoneBoxAgent
+          codesign --verify --strict --verbose=2 out/PhoneBoxAgent
+      - name: Smoke test and archive
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          set -euo pipefail
+          v=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' agent/PhoneBox.Agent/PhoneBox.Agent.csproj)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          python3 tools/smoke-agent.py out/PhoneBoxAgent --version "$v"
+          mkdir -p dist
+          (cd out && zip -q -r "../dist/PhoneBoxAgent-$v-$RID.zip" .)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: desktop-preview-${{ matrix.rid }}
+          path: dist/*.zip
+          if-no-files-found: error
+  publish:
+    needs: native
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: desktop-preview-*
+          path: dist
+          merge-multiple: true
+      - name: Validate all architectures and checksums
+        id: version
+        run: |
+          set -euo pipefail
+          v=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' agent/PhoneBox.Agent/PhoneBox.Agent.csproj)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          for rid in linux-x64 linux-arm64 osx-arm64 osx-x64; do test -s "dist/PhoneBoxAgent-$v-$rid.zip"; done
+          (cd dist && sha256sum PhoneBoxAgent-*.zip > "SHA256SUMS-$v.txt" && sha256sum -c "SHA256SUMS-$v.txt")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
+        with:
+          subject-path: dist/*.zip
+      - name: Publish evaluation packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="desktop-test-v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Existing evaluation release preserved."; exit 0
+          fi
+          gh release create "$tag" dist/*.zip "dist/SHA256SUMS-$VERSION.txt" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "PhoneBox $VERSION — Linux/macOS avaliação" --notes "Pacotes de avaliação nas quatro arquiteturas. SHA-256 e atestação GitHub. macOS com assinatura ad hoc, sem notarização. Não integra o canal Android estável." --prerelease --latest=false
+  install-check:
+    needs: publish
+    uses: ./.github/workflows/setup.yml
+    with:
+      run_unix: true

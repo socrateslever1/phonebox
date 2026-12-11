@@ -60,6 +60,16 @@
         $('preview-status').textContent=v+' · assinatura de teste, não permanente; não use como atualização da produção.';
         break;
       }
+      const platforms=['linux-x64','linux-arm64','osx-arm64','osx-x64'];
+      for (const {release:r,v} of candidates(list,'desktop-test-v',true)) {
+        const sums=asset(r,'SHA256SUMS-'+v+'.txt');
+        const urls=platforms.map(rid=>asset(r,'PhoneBoxAgent-'+v+'-'+rid+'.zip'));
+        if (!sums || urls.some(url=>!url)) continue;
+        platforms.forEach((rid,i)=>link(rid,urls[i]));
+        link('desktop-sums',sums);
+        $('desktop-status').textContent=v+' · pacotes de avaliação Linux/macOS; macOS não notarizado.';
+        break;
+      }
       $('download-status').textContent='Consulta concluída. Apenas arquivos identificados no repositório oficial são apresentados.';
     } catch (_) {
       $('download-status').textContent='Consulta indisponível. Os links de referência continuam disponíveis; consulte a página de releases.';

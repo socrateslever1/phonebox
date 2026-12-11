@@ -141,14 +141,25 @@ check_provenance() {
 }
 
 latest_version() {
-  local v=""
-  v="$(download_text "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null \
-    | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)" || v=""
-  # the API allows 60 requests an hour per address; the release page redirects to the newest tag as well
-  if [ -z "$v" ] && have curl; then
-    v="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$repo/releases/latest" 2>/dev/null | sed -n 's#.*/tag/##p')" || v=""
-  fi
-  printf '%s' "$v"
+  # Desktop previews are separate from the Android stable channel. Select only an actual package for this architecture.
+  have python3 || die 'Python 3 is required to find the latest Unix package; or specify --version.'
+  download_text "https://api.github.com/repos/$repo/releases?per_page=100" | python3 -c '
+import json, re, sys
+rid = sys.argv[1]
+items = []
+for r in json.load(sys.stdin):
+    tag = r.get("tag_name", "")
+    m = re.fullmatch(r"desktop-test-v(\d{1,6}\.\d{1,6}\.\d{1,6})", tag)
+    if not m or r.get("draft") is not False or r.get("prerelease") is not True:
+        continue
+    v = m[1]
+    prefix = "https://github.com/socrateslever1/phonebox/releases/download/" + tag + "/"
+    names = {a["name"] for a in r.get("assets", []) if a.get("state") == "uploaded" and a.get("browser_download_url") == prefix + a.get("name", "")}
+    if {"PhoneBoxAgent-" + v + "-" + rid + ".zip", "SHA256SUMS-" + v + ".txt"} <= names:
+        items.append((tuple(map(int, v.split("."))), tag))
+if items:
+    print(max(items)[1])
+' "$rid"
 }
 
 designated() { # designated binary -> its designated requirement (what macOS ties permissions to), or nothing
@@ -500,10 +511,11 @@ main() {
   step 'Finding the release'
   local tag ver base
   tag="${version:-$(latest_version)}"
-  [ -n "$tag" ] || die "could not find the latest release on GitHub. Check the internet connection, or pass --version 0.9.8."
-  ver="${tag#v}"
+  [ -n "$tag" ] || die "No Unix preview package published for $rid; see https://socrateslever1.github.io/phonebox/#downloads."
+  ver="${tag#desktop-test-v}"
+  ver="${ver#v}"
   printf '%s' "$ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || die "unexpected version '$tag'."
-  base="https://github.com/$repo/releases/download/v$ver"
+  base="https://github.com/$repo/releases/download/desktop-test-v$ver"
   ok "PhoneBox $ver ($rid)"
 
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/phonebox-setup.XXXXXX")"
@@ -520,10 +532,8 @@ main() {
   unzip_to "$tmp/$zip_name" "$tmp/agent"
   chmod +x "$tmp/agent/PhoneBoxAgent"
   if [ "$os" = osx ]; then
-    xattr -dr com.apple.quarantine "$tmp/agent" 2>/dev/null || true
-    # release binaries are signed (with PhoneBox's own certificate since 0.9.22, ad hoc before); Apple silicon refuses
-    # to run a binary without any signature
-    codesign --verify "$tmp/agent/PhoneBoxAgent" >/dev/null 2>&1 || codesign --force --sign - "$tmp/agent/PhoneBoxAgent" >/dev/null 2>&1 || true
+    # Never remove quarantine or re-sign a downloaded package to bypass macOS security.
+    codesign --verify --strict "$tmp/agent/PhoneBoxAgent" >/dev/null 2>&1 || die "The macOS package signature could not be verified."
   fi
   local out
   if ! out="$("$tmp/agent/PhoneBoxAgent" --print-install-dir 2>&1)"; then
@@ -539,14 +549,13 @@ main() {
     info "Found an existing install in $app: it is replaced; settings stay."
   fi
   if [ "$os" = osx ]; then
-    info 'The agent is signed with its own certificate, not an Apple Developer ID, so macOS may ask about it the first'
-    info 'time: allow it to control Music or Spotify (Now Playing) and, once Wi-Fi is on, to accept incoming connections.'
+    caution 'Evaluation package: ad hoc macOS signature, not notarized. Do not disable macOS security protections.'
     # macOS ties the Accessibility permission to the signature's designated requirement: the same from release to
     # release since 0.9.22, but different from an older (ad hoc) build's, which changed with every build (#269)
     if [ -n "$installed" ] && [ "$(designated "$app/PhoneBoxAgent")" != "$(designated "$tmp/agent/PhoneBoxAgent")" ]; then
       info 'If you allowed it under Accessibility (shortcuts that press keys), allow it once more: macOS does not apply'
       info 'that to this build. In System Settings › Privacy & Security › Accessibility, remove PhoneBoxAgent with −'
-      info 'and add it again. Later updates keep the permission.'
+      info 'and add it again if you choose to authorize the new build. Evaluation builds may change identity.'
     fi
   fi
 
@@ -609,9 +618,10 @@ main() {
       device="$(select_phone)"
       if [ -n "$device" ]; then
         apk="$tmp/PhoneBox-$ver.apk"
-        if ! download "$base/PhoneBox-$ver.apk" "$apk"; then
-          caution "Phone app skipped: the download failed ($base/PhoneBox-$ver.apk)."
-        elif ! check_sum "$apk" "$sums"; then
+        local android_base="https://github.com/$repo/releases/download/v$ver" android_sums="$tmp/Android-SHA256SUMS-$ver.txt"
+        if ! download "$android_base/SHA256SUMS-$ver.txt" "$android_sums" || ! download "$android_base/PhoneBox-$ver.apk" "$apk"; then
+          caution "Phone app skipped: signed production APK unavailable ($android_base)."
+        elif ! check_sum "$apk" "$android_sums"; then
           caution 'Phone app skipped: the APK could not be verified.'
         elif install_phone_app "$apk" "$device"; then
           phone_done=1

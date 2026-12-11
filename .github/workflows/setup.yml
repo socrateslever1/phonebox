@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: '17 6 * * 1'   # weekly: the latest release against current winget, Homebrew and distribution packages
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      run_unix:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -66,6 +71,8 @@ jobs:
         run: Get-Process PhoneBoxAgent -ErrorAction SilentlyContinue | Stop-Process -Force
 
   unix:
+    # Real installation runs after Unix packages are published, or on explicit/weekly verification.
+    if: inputs.run_unix == true || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'pull_request'
     name: setup.sh (${{ matrix.os }})
     strategy:
       fail-fast: false

@@ -23,3 +23,5 @@ No Android: Todas as páginas → Atualizações abre o canal próprio no navega
 O workflow Windows independente gera instaladores e ZIP verificados em uma pré-release `windows-v<versão>`. Essa pré-release não altera a release mais recente utilizada pelo atualizador Android. A assinatura Authenticode não é herdada do projeto original; sem certificado próprio, o Windows pode exibir alertas. Não contorne proteções de segurança.
 
 A central oficial de downloads distingue os canais. `android-test-v<versão>` é uma pré-release de avaliação, assinada com chave de debug do runner, incompatível com atualizações permanentes; o fluxo de produção nunca seleciona essa tag. Não desinstale uma instalação existente sem backup.
+
+Linux/macOS usam `desktop-test-v<versão>` com pacotes nativos, SHA-256 e atestação de proveniência. O macOS recebe assinatura ad hoc de avaliação, não notarizada; não é identidade permanente nem atualização silenciosa. O instalador Unix seleciona seu pacote de avaliação por arquitetura e procura o APK somente no canal Android de produção. A central oficial atualiza os links quando os pacotes aparecem nas releases.
