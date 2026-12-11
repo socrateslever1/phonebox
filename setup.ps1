@@ -93,20 +93,14 @@ function Get-Download([string]$Url, [string]$Path) {
 }
 
 function Get-LatestVersion {
-    try {
-        $release = Invoke-RestMethod -UseBasicParsing -Uri "https://api.github.com/repos/$Repo/releases/latest" `
-            -Headers @{ 'User-Agent' = 'phonebox-setup'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 30
-        if ($release.tag_name) { return [string]$release.tag_name }
-    } catch { }
-    # The API allows 60 requests an hour per address; the release page redirects to the newest tag as well.
-    $request = [System.Net.HttpWebRequest]::Create("https://github.com/$Repo/releases/latest")
-    $request.AllowAutoRedirect = $false
-    $request.Method = 'HEAD'
-    $request.UserAgent = 'phonebox-setup'
-    $response = $request.GetResponse()
-    try { $location = [string]$response.Headers['Location'] } finally { $response.Close() }
-    if ($location -match '/tag/([^/?#]+)$') { return $Matches[1] }
-    throw 'Could not find the latest release on GitHub. Check the internet connection, or pass -Version (for example -Version 0.9.8).'
+    # Windows is distributed independently of the Android stable release.
+    $releases = @(Invoke-RestMethod -UseBasicParsing -Uri "https://api.github.com/repos/$Repo/releases?per_page=100" -Headers @{ 'User-Agent' = 'phonebox-setup'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 30)
+    $matches = @($releases | Where-Object {
+        -not $_.draft -and $_.tag_name -match '^windows-v\d+\.\d+\.\d+$' -and
+        @($_.assets | Where-Object name -like 'PhoneBoxAgent-*-win-x64.zip').Count -eq 1
+    } | Sort-Object { [version]($_.tag_name -replace '^windows-v','') } -Descending)
+    if ($matches.Count -gt 0) { return [string]$matches[0].tag_name }
+    throw 'Nenhum pacote Windows publicado. Consulte https://socrateslever1.github.io/phonebox/#downloads'
 }
 
 function Assert-Checksum([string]$File, [string]$SumsFile) {
@@ -329,10 +323,10 @@ function Install-PhoneBox {
     }
 
     Write-Step 'Finding the release'
-    $tag = if ($Version) { $Version } else { Get-LatestVersion }
-    $ver = $tag.Trim().TrimStart('v')
+    $tag = if ($Version) { 'windows-v' + ($Version -replace '^(windows-v|v)','') } else { Get-LatestVersion }
+    $ver = $tag -replace '^windows-v',''
     if ($ver -notmatch '^\d+\.\d+\.\d+$') { throw "Unexpected version '$tag'." }
-    $base = "https://github.com/$Repo/releases/download/v$ver"
+    $base = "https://github.com/$Repo/releases/download/windows-v$ver"
     if ($installed -eq $ver) { Write-Ok "PhoneBox $ver (already installed; it will be reinstalled, settings stay)" }
     elseif ($installed) { Write-Ok "PhoneBox $ver (updating from $installed; settings stay)" }
     else { Write-Ok "PhoneBox $ver" }
@@ -355,7 +349,7 @@ function Install-PhoneBox {
 
         $extract = Join-Path $temp 'agent'
         Expand-Archive -LiteralPath $zip -DestinationPath $extract -Force
-        Get-ChildItem $extract -Recurse -File | Unblock-File
+        # Keep Windows security markings; do not bypass SmartScreen.
         if (-not (Test-Path (Join-Path $extract 'PhoneBoxAgent.exe'))) {
             throw "PhoneBoxAgent.exe is missing from the download: an antivirus probably removed it. See https://github.com/$Repo/issues/69 and restore it from quarantine, or add an exclusion, then run setup again."
         }
@@ -463,8 +457,9 @@ function Install-PhoneBox {
                     # installed and stopped for the update) still starts below.
                     try {
                         $apk = Join-Path $temp "PhoneBox-$ver.apk"
-                        Get-Download "$base/PhoneBox-$ver.apk" $apk
-                        Assert-Checksum $apk $sums
+                        Get-Download "https://github.com/$Repo/releases/download/v$ver/SHA256SUMS-$ver.txt" (Join-Path $temp "Android-SHA256SUMS-$ver.txt")
+                        Get-Download "https://github.com/$Repo/releases/download/v$ver/PhoneBox-$ver.apk" $apk
+                        Assert-Checksum $apk (Join-Path $temp "Android-SHA256SUMS-$ver.txt")
                         $phoneDone = Install-PhoneApp $adb $apk $device
                     } catch {
                         Write-Caution "Phone app skipped: $($_.Exception.Message)"

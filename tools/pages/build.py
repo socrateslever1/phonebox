@@ -51,6 +51,7 @@ def build(out):
     (out / 'panel').mkdir(parents=True)
     (out / 'settings').mkdir()
     shutil.copy(PAGES / 'demo.js', out / 'demo.js')
+    shutil.copy(PAGES / 'downloads.js', out / 'downloads.js')
     (out / 'screenshots').mkdir()
     for name in ('system.png', 'work.png', 'settings-editor.png'):
         shutil.copy(ROOT / 'docs' / 'screenshots' / name, out / 'screenshots' / name)
@@ -67,7 +68,7 @@ def build(out):
     (out / '.nojekyll').touch()
     required = (
         'index.html', 'panel/index.html', 'panel/main.js', 'settings/index.html',
-        'pair/index.html', 'demo.js', 'favicon.ico', 'widgets.json', 'templates.json',
+        'pair/index.html', 'demo.js', 'downloads.js', 'favicon.ico', 'widgets.json', 'templates.json',
         'screenshots/system.png', 'screenshots/work.png', 'screenshots/settings-editor.png',
     )
     for relative in required:

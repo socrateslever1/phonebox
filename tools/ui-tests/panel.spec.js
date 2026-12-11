@@ -608,7 +608,7 @@ test('the landing page embeds the panel', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto('/');
   await expect(page.frameLocator('#panel').locator('.w').first()).toBeVisible();
-  await page.getByRole('button', { name: /notification/ }).click();
+  await page.getByRole('button', { name: /simular notificação/i }).click();
   await expect(page.frameLocator('#panel').locator('#toast')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -623,7 +623,7 @@ test('the pairing page hands a checked link to the app and clears it from the ad
   await expect(page.locator('#check')).toHaveText('ABAB ABAB');
   const href = await page.locator('#open').getAttribute('href');
   expect(href).toBe(`intent://pair?v=1&pc=Desk%20PC&fp=${fp}&port=8766&h=192.168.1.10%2C100.64.0.7&c=${'A'.repeat(22)}`
-    + '#Intent;scheme=phonebox;package=net.oxog.phonebox.deskpanel;S.browser_fallback_url=https%3A%2F%2Fersinkoc.github.io%2Fphonebox%2Fpair%2F%3Fcannot-open%3D1;end');
+    + '#Intent;scheme=phonebox;package=net.oxog.phonebox.deskpanel;S.browser_fallback_url=https%3A%2F%2Fsocrateslever1.github.io%2Fphonebox%2Fpair%2F%3Fcannot-open%3D1;end');
   // the button stays pinned to the app's package; the plain link is a separate choice for browsers that open a store (#175)
   await expect(page.locator('#plainWrap')).toBeVisible();
   expect(await page.locator('#plain').getAttribute('href')).toBe(`phonebox://pair?v=1&pc=Desk%20PC&fp=${fp}&port=8766&h=192.168.1.10%2C100.64.0.7&c=${'A'.repeat(22)}`);
@@ -676,4 +676,21 @@ test('interface chrome uses inline SVG icons instead of emoji', async ({ page })
   await page.evaluate(() => window.PhoneBoxDemo.emit('notify', { title: 'Build', text: 'done' }));
   await expect(page.locator('#toast svg.ico')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+
+test('official downloads distinguish production from preview and reject foreign assets', async ({page}) => {
+  const root = 'https://github.com/socrateslever1/phonebox/releases/download/';
+  const release = (tag_name, prerelease, names) => ({tag_name, prerelease, draft:false, assets:names.map(name=>({name,browser_download_url:root+tag_name+'/'+name,state:'uploaded'}))});
+  const stable=release('v0.9.32',false,['PhoneBox-0.9.32.apk','SHA256SUMS-0.9.32.txt','signature.txt']);
+  const fake=release('v9.9.9',false,['PhoneBox-9.9.9.apk','SHA256SUMS-9.9.9.txt','signature.txt']);
+  fake.assets[0].browser_download_url='https://example.com/PhoneBox-9.9.9.apk';
+  const preview=release('android-test-v0.9.33',true,['PhoneBox-0.9.33-test.apk','SHA256SUMS-0.9.33-test.txt']);
+  const windows=release('windows-v0.9.32',true,['PhoneBox-0.9.32-win-x64-setup.exe','PhoneBoxAgent-0.9.32-win-x64.zip','SHA256SUMS-0.9.32.txt']);
+  await page.route('https://api.github.com/repos/socrateslever1/phonebox/releases?per_page=100',route=>route.fulfill({json:[fake,preview,stable,windows],headers:{'Access-Control-Allow-Origin':'*'}}));
+  await page.goto('/');
+  await page.getByRole('button',{name:'Consultar versões disponíveis'}).click();
+  await expect(page.locator('#android-apk')).toHaveAttribute('href',root+'v0.9.32/PhoneBox-0.9.32.apk');
+  await expect(page.locator('#preview-apk')).toHaveAttribute('href',root+'android-test-v0.9.33/PhoneBox-0.9.33-test.apk');
+  await expect(page.locator('#win-setup')).toHaveAttribute('href',root+'windows-v0.9.32/PhoneBox-0.9.32-win-x64-setup.exe');
 });

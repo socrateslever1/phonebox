@@ -156,6 +156,12 @@
   #437, [Vasilispapg](https://github.com/Vasilispapg)).
 
 
+## 0.9.32 — 2026-12-11
+
+- Central oficial de downloads com separação entre APK de produção, APK de avaliação e instaladores Windows.
+- Corrige testes de interface e endereço de emparelhamento. QR de instalação aponta para a central de downloads, sem presumir uma release existente.
+- Distribuição Android de avaliação independente e sem uso no atualizador de produção.
+
 ## 0.9.31 — 2026-12-10
 
 - Windows: central local na bandeja para configurar RustDesk, rede Tailscale, compartilhamentos SMB e revogação.

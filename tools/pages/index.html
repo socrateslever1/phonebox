@@ -45,6 +45,7 @@ header .gh:hover { border-color: var(--accent); }
   padding: 9px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
 }
 .controls button:hover, .controls a:hover { border-color: var(--accent); }
+.controls a[hidden] { display: none; }
 .controls .primary { background: var(--accent); color: #062b26; border-color: transparent; font-weight: 600; }
 .hint { text-align: center; color: var(--muted); font-size: 13px; }
 
@@ -73,7 +74,18 @@ footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 1
   <p class="lead">Seu computador, ao alcance do celular.</p>
   <h2 class="hero-title">Transforme seu Android em uma central de controle.</h2>
   <p class="lead">Windows, Linux e macOS · {{widgets}} widgets · {{templates}} modelos · PhoneBox {{version}}. Monitore seu computador, acompanhe sessões de IA e abra ferramentas de acesso remoto.</p>
-  <div class="controls hero-actions"><a class="primary" href="https://github.com/socrateslever1/phonebox/releases">Versões desta edição</a><a href="https://github.com/socrateslever1/phonebox/releases">Instaladores Windows</a><a href="#remote">Acesso remoto</a><a href="https://github.com/socrateslever1/phonebox">Código-fonte</a></div>
+  <div class="controls hero-actions"><a class="primary" href="#downloads">Baixar PhoneBox</a><a href="https://github.com/socrateslever1/phonebox/releases">Todas as versões</a><a href="#remote">Acesso remoto</a><a href="https://github.com/socrateslever1/phonebox">Código-fonte</a></div>
+  <section id="downloads" aria-labelledby="download-heading">
+    <h2 id="download-heading" class="remote-title">Central de downloads</h2>
+    <p class="lead">Arquivos publicados no repositório oficial. As versões de avaliação não substituem uma versão de produção assinada.</p>
+    <div class="grid remote-grid">
+      <article class="card"><h3>Windows x64</h3><p id="win-version">0.9.31 · pré-release verificada; sem Authenticode próprio.</p><div class="controls hero-actions"><a id="win-setup" class="primary" href="https://github.com/socrateslever1/phonebox/releases/download/windows-v0.9.31/PhoneBox-0.9.31-win-x64-setup.exe">Baixar instalador (.exe)</a><a id="win-zip" href="https://github.com/socrateslever1/phonebox/releases/download/windows-v0.9.31/PhoneBoxAgent-0.9.31-win-x64.zip">Versão portátil (.zip)</a><a id="win-sums" href="https://github.com/socrateslever1/phonebox/releases/download/windows-v0.9.31/SHA256SUMS-0.9.31.txt">SHA-256</a></div></article>
+      <article class="card"><h3>Android</h3><p id="android-status">APK de produção: consulte a disponibilidade. Não instale um APK de testes sobre uma instalação de produção.</p><div class="controls hero-actions"><a id="android-apk" class="primary" href="https://github.com/socrateslever1/phonebox/releases">Ver APK de produção</a><a id="android-sums" hidden href="https://github.com/socrateslever1/phonebox/releases">SHA-256</a></div><p id="preview-status">APK de avaliação: assinatura de teste, não permanente.</p><div class="controls hero-actions"><a id="preview-apk" href="https://github.com/socrateslever1/phonebox/actions/runs/48690815965/artifacts/16477420168">Baixar compilação de testes (ZIP)</a><a id="preview-sums" hidden href="https://github.com/socrateslever1/phonebox/releases">SHA-256 de teste</a></div></article>
+      <article class="card"><h3>Linux e macOS</h3><p>Compilações de avaliação do CI, sem distribuição de produção própria confirmada. O download de artefatos do Actions pode exigir login.</p><div class="controls hero-actions"><a href="https://github.com/socrateslever1/phonebox/actions/runs/48690815965/artifacts/16477037019">Linux x64</a><a href="https://github.com/socrateslever1/phonebox/actions/runs/48690815965/artifacts/16476783166">macOS ARM64</a><a href="https://github.com/socrateslever1/phonebox/releases">Versões publicadas</a></div></article>
+    </div>
+    <div class="controls hero-actions"><button type="button" id="refresh-downloads">Consultar versões disponíveis</button><a href="https://github.com/socrateslever1/phonebox/blob/main/docs/ACESSO-REMOTO.md">Manual de acesso remoto</a></div>
+    <p id="download-status" class="hint" role="status">Links de referência verificados; consulte versões para atualizar a lista.</p>
+  </section>
   <p class="hint">Demonstração interativa com dados simulados. Não conecta a um computador real.</p>
 
   <div class="stage"><div class="phone"><div class="screen"><iframe id="panel" src="panel/" title="PhoneBox panel"></iframe></div></div></div>
@@ -129,5 +141,6 @@ let n = 0;
 document.getElementById('notify').onclick = () => panel().PhoneBoxDemo?.emit('notify', notes[n++ % notes.length]);
 document.getElementById('approval').onclick = () => panel().PhoneBoxDemo?.ask();
 </script>
+<script src="downloads.js" defer></script>
 </body>
 </html>

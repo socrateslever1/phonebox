@@ -1,4 +1,4 @@
-# Distribuição Android própria — PhoneBox 0.9.31
+# Distribuição Android própria — PhoneBox 0.9.32
 
 O identificador Android foi mantido para preservar a comunicação com o agente. Uma assinatura nova não atualiza uma instalação original assinada com chave diferente. Não desinstale sem backup e planejamento de migração.
 
@@ -21,3 +21,5 @@ Ou abra [Android release (signed)](https://github.com/socrateslever1/phonebox/ac
 No Android: Todas as páginas → Atualizações abre o canal próprio no navegador, sem instalação silenciosa. O mecanismo original via USB exige checksum e permanece disponível. Push e instalação interna sem navegador não fazem parte desta etapa.
 
 O workflow Windows independente gera instaladores e ZIP verificados em uma pré-release `windows-v<versão>`. Essa pré-release não altera a release mais recente utilizada pelo atualizador Android. A assinatura Authenticode não é herdada do projeto original; sem certificado próprio, o Windows pode exibir alertas. Não contorne proteções de segurança.
+
+A central oficial de downloads distingue os canais. `android-test-v<versão>` é uma pré-release de avaliação, assinada com chave de debug do runner, incompatível com atualizações permanentes; o fluxo de produção nunca seleciona essa tag. Não desinstale uma instalação existente sem backup.
