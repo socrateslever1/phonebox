@@ -156,6 +156,11 @@
   #437, [Vasilispapg](https://github.com/Vasilispapg)).
 
 
+## 0.9.33 — 2026-12-11
+
+- Android: avisos de atualização opcionais, consultas periódicas pelo JobScheduler e deduplicação por versão, independentemente do agente Windows. A instalação continua autorizada pelo usuário.
+- Central de downloads no menu Atualizações e no QR de instalação. Somente releases estáveis próprias com comprovante de assinatura entram nos avisos.
+
 ## 0.9.32 — 2026-12-11
 
 - Central oficial de downloads com separação entre APK de produção, APK de avaliação e instaladores Windows.

@@ -335,6 +335,8 @@ class MainActivity : Activity(), SensorEventListener {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == Dictation.PERMISSION_REQUEST)
             dictation.onPermission(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+        if (requestCode == UpdateAlerts.PERMISSION_REQUEST && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+            setUpdateAlerts(true)
     }
 
     override fun onPause() {
@@ -354,6 +356,8 @@ class MainActivity : Activity(), SensorEventListener {
         destroyed = true
         remoteToolsDialog?.dismiss()
         remoteToolsDialog = null
+        updatesDialog?.dismiss()
+        updatesDialog = null
         resumed = false
         dictation.cancel(0)
         sensors?.unregisterListener(this)
@@ -422,6 +426,39 @@ class MainActivity : Activity(), SensorEventListener {
     }
 
     private var remoteToolsDialog: AlertDialog? = null
+    private var updatesDialog: AlertDialog? = null
+
+    private fun setUpdateAlerts(enable: Boolean) {
+        val scheduled = UpdateAlerts.configure(this, enable)
+        val pt = pairingContext().resources.configuration.locale.language == "pt"
+        val message = if (!scheduled) (if (pt) "Não foi possível agendar os avisos." else "Could not schedule alerts.")
+            else if (enable) (if (pt) "Avisos ativados. Consultas periódicas dependem do Android e da rede." else "Alerts enabled. Periodic checks depend on Android and network.")
+            else (if (pt) "Avisos desativados." else "Alerts disabled.")
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    private fun showUpdates() {
+        if (!resumed || isFinishing || isDestroyed || updatesDialog?.isShowing == true) return
+        val ctx = pairingContext()
+        val pt = ctx.resources.configuration.locale.language == "pt"
+        val enabled = UpdateAlerts.enabled(this)
+        val labels = arrayOf(if (pt) "Abrir central de downloads" else "Open download center",
+            if (enabled) (if (pt) "Desativar avisos" else "Disable alerts") else (if (pt) "Ativar avisos de novas versões" else "Enable new version alerts"))
+        updatesDialog = AlertDialog.Builder(ctx)
+            .setTitle(if (pt) "Atualizações do PhoneBox" else "PhoneBox updates")
+            .setItems(labels) { _, index ->
+                if (index == 0) {
+                    try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(UpdateAlerts.DOWNLOADS))) }
+                    catch (_: android.content.ActivityNotFoundException) { Toast.makeText(this, UpdateAlerts.DOWNLOADS, Toast.LENGTH_LONG).show() }
+                    catch (_: SecurityException) { Toast.makeText(this, if (pt) "Abertura bloqueada pelo Android." else "Android blocked the launch.", Toast.LENGTH_LONG).show() }
+                } else if (enabled) setUpdateAlerts(false)
+                else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), UpdateAlerts.PERMISSION_REQUEST)
+                else setUpdateAlerts(true)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
 
     private fun showRemoteTools() {
         if (!resumed || isFinishing || isDestroyed || remoteToolsDialog?.isShowing == true) return
@@ -482,16 +519,7 @@ class MainActivity : Activity(), SensorEventListener {
         @JavascriptInterface
         fun openUpdates(key: String) {
             if (!ok(key)) return
-            runOnUiThread {
-                if (!resumed || isFinishing || isDestroyed) return@runOnUiThread
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/socrateslever1/phonebox/releases/latest")))
-                } catch (_: android.content.ActivityNotFoundException) {
-                    Toast.makeText(this@MainActivity, "https://github.com/socrateslever1/phonebox/releases", Toast.LENGTH_LONG).show()
-                } catch (_: SecurityException) {
-                    Toast.makeText(this@MainActivity, "Android bloqueou a abertura do navegador.", Toast.LENGTH_LONG).show()
-                }
-            }
+            runOnUiThread { showUpdates() }
         }
 
         private val validTrackpadTypes = setOf("move", "click", "rightClick", "mousedown", "mouseup", "scroll", "hscroll") +
