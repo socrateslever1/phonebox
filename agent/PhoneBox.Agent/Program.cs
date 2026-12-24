@@ -626,6 +626,7 @@ object State(IServiceProvider sp, long? ev)
         toggles = Shortcuts.States(sp.GetRequiredService<ConfigStore>().Get(), push, sp.GetRequiredService<AudioControl>()),
         cycles = Shortcuts.CycleStates(sp.GetRequiredService<ConfigStore>().Get()),
         phoneMic = sp.GetRequiredService<PhoneMic>().PhoneState(),
+        locked = ComputerLock.IsLocked(), // Dekko standby: panel shows the calm page while locked
     };
 }
 

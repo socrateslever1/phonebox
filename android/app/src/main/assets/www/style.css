@@ -1836,3 +1836,19 @@ body.controls-top .ap-foot { order: -1; margin-bottom: 4px; }
 .ly-note[hidden] { display: none; }
 .w-lyrics:not(.timed):not(.plain) .ly-note { margin: auto; }
 .ly-credit { position: absolute; right: 10px; top: 9px; font-size: 9px; letter-spacing: .1em; color: var(--dim); }
+
+/* Dekko layer (MIT, Aryan-Techie/phonebox-dekko): pill notices + standby */
+.toast.pill { border-radius: 999px; pointer-events: auto; cursor: pointer; }
+.toast.pill.open span { white-space: normal; }
+.standby { position: fixed; inset: 0; z-index: 40; background: #05070a; color: #e8edf4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px; }
+.sb-clock { font-size: clamp(64px, 22vw, 160px); font-weight: 200; line-height: 1; letter-spacing: .02em; }
+.sb-date { color: var(--muted); font-size: clamp(14px, 3.5vw, 22px); text-transform: capitalize; }
+.sb-line { font-size: clamp(14px, 3.5vw, 20px); }
+.sb-next, .sb-media { color: var(--muted); }
+.sb-bars { width: min(520px, 86vw); margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.sb-bar { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.sb-bar span { width: 44px; text-align: end; }
+.sb-bar i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; }
+.sb-bar b { display: block; height: 100%; background: var(--accent, #6ea8fe); border-radius: 2px; }
+.sb-bar em { width: 36px; text-align: start; font-style: normal; }
