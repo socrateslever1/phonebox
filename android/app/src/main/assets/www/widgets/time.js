@@ -250,10 +250,25 @@ W.checklist = {
         row.addEventListener('click', () => {
           haptic();
           fresh();
-          st.done = st.done.includes(it) ? st.done.filter((x) => x !== it) : [...st.done, it];
+          const was = st.done.includes(it);
+          st.done = was ? st.done.filter((x) => x !== it) : [...st.done, it];
           st.day = day();
           store.set(key, st);
           render();
+          // Dekko tasks: six seconds to change your mind after ticking one off.
+          if (!was) {
+            const el = document.getElementById('toast');
+            toast(it, 'ok', '', 6);
+            const undo = () => {
+              fresh();
+              st.done = st.done.filter((x) => x !== it);
+              store.set(key, st);
+              render();
+              el?.removeEventListener('click', undo);
+            };
+            el?.addEventListener('click', undo, { once: true });
+            setTimeout(() => el?.removeEventListener('click', undo), 6000);
+          }
         });
         return row;
       }));

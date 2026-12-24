@@ -83,3 +83,36 @@ internal static class MacSessionLock
     [DllImport("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")]
     private static extern void CFRelease(IntPtr value);
 }
+
+/// <summary>
+/// Whether the computer session is locked, for the Dekko standby page (adapted from
+/// Aryan-Techie/phonebox-dekko, MIT). Windows: the input desktop is "Winlogon" while locked and
+/// "Default" while unlocked. macOS reuses <see cref="MacSessionLock"/>. Null where unknown (Linux),
+/// so the panel simply never enters standby there instead of guessing.
+/// </summary>
+internal static class ComputerLock
+{
+    public static bool? IsLocked()
+    {
+        if (OperatingSystem.IsMacOS()) return MacSessionLock.IsLocked();
+        if (!OperatingSystem.IsWindows()) return null;
+        var desktop = OpenInputDesktop(0, false, 0x0001 /* DESKTOP_READOBJECTS */);
+        if (desktop == IntPtr.Zero) return null;
+        try
+        {
+            var name = new char[64];
+            if (!GetUserObjectInformation(desktop, 2 /* UOI_NAME */, name, name.Length * 2, out _)) return null;
+            var text = new string(name).TrimEnd('\0');
+            return text.Equals("Winlogon", StringComparison.OrdinalIgnoreCase) ? true
+                : text.Equals("Default", StringComparison.OrdinalIgnoreCase) ? false : null;
+        }
+        finally { CloseDesktop(desktop); }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint access);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool GetUserObjectInformation(IntPtr handle, int index, char[] info, int length, out int needed);
+    [DllImport("user32.dll")]
+    private static extern bool CloseDesktop(IntPtr handle);
+}

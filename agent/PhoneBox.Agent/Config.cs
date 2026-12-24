@@ -267,6 +267,11 @@ public sealed class DisplayConfig
     public bool OpenOnConnect { get; set; } = true;
     /// <summary>On macOS, sleep the connected phone when the computer locks; wake it and open PhoneBox after unlock.</summary>
     public bool FollowComputerLock { get; set; }
+    /// <summary>Dekko standby: while the computer is locked the panel shows the calm standby page
+    /// (clock, weather, next meeting, now playing, day/month/year progress); unlocking returns to the page.</summary>
+    public bool StandbyOnLock { get; set; } = true;
+    /// <summary>Dekko pill notice ten minutes before a calendar event starts.</summary>
+    public bool MeetingPill { get; set; } = true;
     /// <summary>When the agent opens PhoneBox on a phone just plugged in over USB (with <see cref="OpenOnConnect"/> on),
     /// step over a swipe-only lock screen. A PIN, pattern or password is never passed. Off: the phone shows its lock
     /// screen. (Follow the computer lock has its own unlock and does not use this.)</summary>

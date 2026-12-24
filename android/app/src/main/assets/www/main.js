@@ -84,7 +84,7 @@ export const FALLBACK_PAGES = [{
 export const DEFAULT_CFG = {
   weather: { city: 'Tallinn', lat: 59.437, lon: 24.745, unit: 'celsius', model: '' },
   night: { enabled: true, start: '00:30', end: '07:30', brightness: 0.02 },
-  display: { showSeconds: true, idleReturnSec: 90, vibrate: true, finishToast: true, finishSound: false, finishSoundVolume: 70, volumeKeys: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, pageBar: 'dots', pageBarSide: 'bottom' },
+  display: { showSeconds: true, idleReturnSec: 90, vibrate: true, finishToast: true, finishSound: false, finishSoundVolume: 70, volumeKeys: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, pageBar: 'dots', pageBarSide: 'bottom', standbyOnLock: true, meetingPill: true },
   opencode: { alwaysCountdownSec: 10 },
   pages: FALLBACK_PAGES,
   shortcuts: [],
@@ -490,9 +490,70 @@ export function toast(msg, kind = '', title = '', seconds = 2.6) {
   const ic = { ok: 'check', err: 'err', warn: 'warn' }[kind] || 'info';
   const msgSpan = h('span', null, icon(ic, 'm'), msg);
   t.replaceChildren(...(title ? [h('b', null, rich(title)), msgSpan] : [msgSpan]));
-  t.className = 'toast on ' + kind;
+  t.className = 'toast pill on ' + kind;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.className = 'toast ' + kind), Math.max(1, seconds) * 1000);
+  toastTimer = setTimeout(() => (t.className = 'toast pill ' + kind), Math.max(1, seconds) * 1000);
+}
+
+
+// ---------------------------------------------------------------- Dekko layer
+// Adapted from phonebox-dekko by Aryan-Techie (MIT): standby on computer lock, pill notices,
+// meeting-soon pill. Additive only: no widget or page layout changes; the page underneath is
+// untouched, so unlocking returns exactly where the panel was.
+let standbyEl = null, standbyTimer = 0;
+const pct = (a, b) => Math.min(100, Math.max(0, (a / b) * 100));
+function standbyRender() {
+  if (!standbyEl) return;
+  const now = new Date();
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const yearStart = new Date(now.getFullYear(), 0, 1);
+  const yearEnd = new Date(now.getFullYear() + 1, 0, 1);
+  const wx = D.weather?.current;
+  const next = (D.calendar?.events || []).find((e) => e.end > Date.now());
+  const m = D.state?.media;
+  const bar = (label, v) => `<div class="sb-bar"><span>${label}</span><i><b style="width:${v.toFixed(1)}%"></b></i><em>${Math.round(v)}%</em></div>`;
+  standbyEl.innerHTML =
+    `<div class="sb-clock">${pad(now.getHours())}:${pad(now.getMinutes())}</div>` +
+    `<div class="sb-date">${now.toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' })}</div>` +
+    (wx ? `<div class="sb-line">${Math.round(wx.temperature_2m ?? wx.temp ?? 0)}°</div>` : '') +
+    (next ? `<div class="sb-line sb-next">${new Date(next.start).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' })} · ${String(next.title || '').replace(/[<>&"]/g, '')}</div>` : '') +
+    (m?.title ? `<div class="sb-line sb-media">${String(m.title).replace(/[<>&"]/g, '')}${m.artist ? ' — ' + String(m.artist).replace(/[<>&"]/g, '') : ''}</div>` : '') +
+    `<div class="sb-bars">${bar('Day', pct(now - dayStart, 864e5))}${bar('Month', pct(now - monthStart, monthEnd - monthStart))}${bar('Year', pct(now - yearStart, yearEnd - yearStart))}</div>`;
+}
+export function applyLockState(locked) {
+  const want = locked === true && cfg?.display?.standbyOnLock !== false;
+  if (want && !standbyEl) {
+    standbyEl = h('div', 'standby');
+    standbyEl.id = 'standby';
+    document.body.append(standbyEl);
+    standbyRender();
+    standbyTimer = setInterval(standbyRender, 1000);
+  } else if (!want && standbyEl) {
+    clearInterval(standbyTimer);
+    standbyEl.remove();
+    standbyEl = null;
+  } else if (want) standbyRender();
+}
+// pill: tap expands and holds it open; a second tap (or a swipe) dismisses it
+document.getElementById('toast')?.addEventListener('click', (e) => {
+  const el = e.currentTarget;
+  if (!el.classList.contains('on')) return;
+  if (el.classList.contains('open')) { el.className = 'toast pill'; }
+  else { el.classList.add('open'); clearTimeout(toastTimer); }
+});
+const meetingPilled = new Set();
+export function meetingPills() {
+  if (cfg?.display?.meetingPill === false) return;
+  for (const e of D.calendar?.events || []) {
+    const mins = (e.start - Date.now()) / 60000;
+    const key = `${e.start}:${e.title || ''}`;
+    if (mins > 0 && mins <= 10 && !meetingPilled.has(key)) {
+      meetingPilled.add(key);
+      toast(`${e.title || ''} · ${Math.ceil(mins)} min`, 'warn', '', 8);
+    }
+  }
 }
 
 // ---------------------------------------------------------------- charts
@@ -2592,6 +2653,7 @@ export async function loadCalendar() {
     const cal = await api('/calendar');
     cal.events = (cal.events || []).map((e) => (e.allDay ? { ...e, start: localDay(e.start), end: localDay(e.end) } : e)).sort((a, b) => a.start - b.start);
     D.calendar = cal;
+    meetingPills();
     emit('calendar');
   } catch (_) {}
 }
@@ -2700,6 +2762,7 @@ export function applyState(s, replayGen = null) {
   if (fresh || replayGen === evGen) for (const e of s.events || []) evOffer(e);
   if (!fresh) return replayGen === evGen;
   D.state = s;
+  applyLockState(s.locked);
   media = mediaFrom(media, s.media);
   setOnline(true);
   if (s.cfgVersion !== undefined && cfgVersion !== null && s.cfgVersion !== cfgVersion) loadConfig();
